@@ -1,5 +1,14 @@
 # Premium Price Intelligence
 
+![Next.js 15](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![scikit-learn 1.5](https://img.shields.io/badge/scikit--learn-1.5-F7931E?logo=scikitlearn&logoColor=white)
+![DuckDB 1.1](https://img.shields.io/badge/DuckDB-1.1-FFF000?logo=duckdb&logoColor=black)
+![Tests: 28 passing](https://img.shields.io/badge/tests-28%20passing-2ea44f)
+![Team Delta Y](https://img.shields.io/badge/Team-Delta%20Y-8C1D40)
+
 A web app for exploring a tabular dataset, training **Decision Tree**, **Gradient Boosting** and **Neural Network** regressors on one shared, reproducible split, comparing them on held-out data, and predicting a premium price with the exact fitted pipeline.
 
 The app ships with **no data and no sample metrics**. Everything shown comes from the dataset you upload and the training runs you start.
@@ -10,7 +19,7 @@ The app ships with **no data and no sample metrics**. Everything shown comes fro
 
 | Layer | Tech |
 |---|---|
-| Frontend | Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 3, Framer Motion, Recharts, React Three Fiber (landing hero only) |
+| Frontend | Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 3, Framer Motion, Recharts |
 | Backend | FastAPI, Pydantic v2, pandas, NumPy, scikit-learn 1.5, joblib |
 | Large data | DuckDB + Parquet (PyArrow): out-of-core CSV conversion and profiling, deterministic sampling for training |
 | Storage | Local filesystem (`data/` for datasets, `artifacts/` for pipelines + run metadata). No database is needed yet. |
