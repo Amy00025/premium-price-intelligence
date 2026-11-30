@@ -90,7 +90,7 @@ export function Alert({ tone = "warning", title, children }: { tone?: "warning" 
 export function EmptyState({ icon, title, description, action }: { icon?: ReactNode; title: string; description: ReactNode; action?: ReactNode }) {
   return (
     <div className="card flex flex-col items-center px-6 py-14 text-center">
-      <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-maroon to-maroon-700 text-gold shadow-lift" aria-hidden>
+      <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-linear-to-br from-maroon to-maroon-700 text-gold shadow-lift" aria-hidden>
         {icon ?? <DataIcon />}
       </div>
       <h2 className="type-h2 text-ink">{title}</h2>
@@ -120,9 +120,9 @@ function isNumeric(v: ReactNode): boolean {
 
 export function Stat({ label, value, hint, accent = false }: { label: string; value: ReactNode; hint?: ReactNode; accent?: boolean }) {
   return (
-    <div className={cx("relative overflow-hidden rounded-2xl border p-5", accent ? "border-maroon-700 bg-gradient-to-br from-maroon to-maroon-900 text-white" : "border-surface-200 bg-white shadow-card")}>
+    <div className={cx("relative overflow-hidden rounded-2xl border p-5", accent ? "border-maroon-700 bg-linear-to-br from-maroon to-maroon-900 text-white" : "border-surface-200 bg-white shadow-card")}>
       {accent && <div aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-gold/25 blur-2xl" />}
-      <p className={cx("label", accent && "!text-gold")}>{label}</p>
+      <p className={cx("label", accent && "text-gold!")}>{label}</p>
       <p className={cx(isNumeric(value) ? "mt-2 type-metric-lg" : "mt-2 font-display text-2xl font-semibold leading-tight tracking-[-0.015em] sm:text-[26px]", accent ? "text-white" : "text-ink")}>{value}</p>
       {hint && <p className={cx("mt-1 text-xs", accent ? "text-white/75" : "text-muted")}>{hint}</p>}
     </div>
@@ -143,7 +143,7 @@ export function Progress({ value, label }: { value: number; label: string }) {
     <div>
       <div className="mb-1.5 flex justify-between gap-3 text-xs font-medium text-muted"><span>{label}</span><span className="type-metric">{pct}%</span></div>
       <div className="h-2 overflow-hidden rounded-full bg-surface-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
-        <motion.div className="h-full rounded-full bg-gradient-to-r from-maroon via-maroon-400 to-gold" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.6 }} />
+        <motion.div className="h-full rounded-full bg-linear-to-r from-maroon via-maroon-400 to-gold" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.6 }} />
       </div>
     </div>
   );

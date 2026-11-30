@@ -92,15 +92,15 @@ export default function ComparePage() {
         description={<>Target <span className="font-semibold text-ink">{r.target}</span>{r.target_unit ? ` (${r.target_unit})` : ""} · {run.data.dataset_name} · trained {fmtDate(r.trained_at)}</>}
         action={completed.length > 1 ? (
           <label className="text-sm"><span className="sr-only">Training run</span>
-            <select className="input !w-auto" value={runId} onChange={(e) => ws.setRunId(e.target.value)}>
+            <select className="input w-auto!" value={runId} onChange={(e) => ws.setRunId(e.target.value)}>
               {completed.map((c) => <option key={c.id} value={c.id}>{c.result_summary?.target} · {c.dataset_name} · {fmtDate(c.created_at)}</option>)}
             </select>
           </label>
         ) : undefined} />
 
       <div className="space-y-6">
-        <div className="rounded-2xl border border-maroon-700 bg-gradient-to-br from-ink via-ink-800 to-maroon-900 p-6 text-white shadow-lift">
-          <p className="label !text-gold">Recommended model</p>
+        <div className="rounded-2xl border border-maroon-700 bg-linear-to-br from-ink via-ink-800 to-maroon-900 p-6 text-white shadow-lift">
+          <p className="label text-gold!">Recommended model</p>
           <p className="mt-2 type-h2 sm:text-2xl">{r.models[r.best_model]?.label}</p>
           <p className="mt-1 max-w-3xl text-sm text-white/75">{r.best_model_reason}</p>
           <p className="mt-3 text-xs text-white/60">
@@ -115,7 +115,7 @@ export default function ComparePage() {
         )}
         {r.warnings.map((w) => <Alert key={w}>{w}</Alert>)}
 
-        <Card className="!p-0 overflow-hidden">
+        <Card className="p-0! overflow-hidden">
           <div className="p-5 pb-2"><h2 className="type-h3">Test-set metrics</h2></div>
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">

@@ -43,8 +43,8 @@ function HowItWorks() {
     <section id="how" aria-labelledby="how-h" className="scroll-mt-10 border-t border-white/10 bg-ink-800">
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:py-32">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <p className="label !text-gold">How it works</p>
-          <SplitReveal id="how-h" trigger="inView" className="mt-4 type-h1 !text-4xl sm:!text-5xl"
+          <p className="label text-gold!">How it works</p>
+          <SplitReveal id="how-h" trigger="inView" className="mt-4 type-h1 text-4xl! sm:text-5xl!"
             lines={["From raw file", "to honest", "estimate."]} lineClassName={(i) => (i === 2 ? "text-gold" : undefined)} />
           <p className="mt-6 max-w-md text-white/65">Four steps, one route. Each stage hands the next exactly what it needs — and nothing it shouldn&apos;t see.</p>
         </div>
@@ -53,9 +53,9 @@ function HowItWorks() {
           {/* the "line": faint track + gold fill that follows your scroll, with a mini drone riding it */}
           <span aria-hidden className="absolute left-[15px] top-2 h-[calc(100%-1rem)] w-px bg-white/10 sm:left-[23px]" />
           <motion.span aria-hidden style={{ scaleY: reduce ? 1 : progress }}
-            className="absolute left-[15px] top-2 h-[calc(100%-1rem)] w-px origin-top bg-gradient-to-b from-gold to-maroon-300 sm:left-[23px]" />
+            className="absolute left-[15px] top-2 h-[calc(100%-1rem)] w-px origin-top bg-linear-to-b from-gold to-maroon-300 sm:left-[23px]" />
           {!reduce && (
-            <motion.span aria-hidden style={{ top: droneTop }} className="absolute left-[15px] -ml-[11px] -mt-2 sm:left-[23px]">
+            <motion.span aria-hidden style={{ top: droneTop }} className="absolute left-[15px] ml-[-11px] -mt-2 sm:left-[23px]">
               <svg width="22" height="16" viewBox="-14 -14 28 22">
                 <path d="M -11 -9 L -5 -3 M 11 -9 L 5 -3" stroke="#C9CED8" strokeWidth={1.6} strokeLinecap="round" />
                 <ellipse cx={-11} cy={-10} rx={6} ry={1.4} fill="#FFC627" opacity={0.7} />
@@ -67,7 +67,7 @@ function HowItWorks() {
           {STEPS.map((s, i) => (
             <motion.li key={s.t} initial={reduce ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }}
               transition={{ duration: 0.6, delay: 0.05 }} className="glass-dark relative p-6 sm:p-7">
-              <span aria-hidden className="absolute -left-[38px] top-7 grid h-6 w-6 place-items-center rounded-full border border-gold/50 bg-ink-800 font-mono text-[11px] text-gold sm:-left-[52px]">
+              <span aria-hidden className="absolute left-[-38px] top-7 grid h-6 w-6 place-items-center rounded-full border border-gold/50 bg-ink-800 font-mono text-[11px] text-gold sm:left-[-52px]">
                 {i + 1}
               </span>
               <h3 className="type-h3"><span className="sr-only">Step {i + 1}: </span>{s.t}</h3>
@@ -86,7 +86,7 @@ export default function Landing() {
     <div className="on-dark min-h-screen bg-ink text-white">
       {/* ---------------- Hero ---------------- */}
       <section className="relative isolate overflow-hidden">
-        <div aria-hidden className="grid-bg absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
+        <div aria-hidden className="grid-bg absolute inset-0 -z-10 mask-[radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
         <div aria-hidden className="absolute -left-40 top-20 -z-10 h-[520px] w-[520px] rounded-full bg-maroon/35 blur-[140px]" />
         <div aria-hidden className="absolute -right-24 bottom-0 -z-10 h-[360px] w-[360px] rounded-full bg-gold/10 blur-[120px]" />
 
@@ -95,7 +95,7 @@ export default function Landing() {
           <nav aria-label="Primary" className="flex items-center gap-1 text-sm">
             <a href="#how" className="hidden rounded-lg px-3 py-2 text-white/70 transition hover:text-white sm:block">How it works</a>
             <a href="/about" className="hidden rounded-lg px-3 py-2 text-white/70 transition hover:text-white sm:block">Methodology</a>
-            <ButtonLink href="/dashboard" variant="gold" className="ml-2 !py-2">Open app</ButtonLink>
+            <ButtonLink href="/dashboard" variant="gold" className="ml-2 py-2!">Open app</ButtonLink>
           </nav>
         </header>
 
@@ -103,7 +103,7 @@ export default function Landing() {
           <div>
             <Stagger>
               <Rise>
-                <p className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-xs font-medium uppercase tracking-[0.1em] text-gold">
+                <p className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-xs font-medium uppercase tracking-widest text-gold">
                   <span className="font-mono normal-case tracking-normal" aria-hidden>Δy</span>
                   <span className="h-3 w-px bg-gold/40" aria-hidden />
                   {TEAM} · Price intelligence
@@ -112,7 +112,7 @@ export default function Landing() {
             </Stagger>
             <SplitReveal as="h1" className="mt-6 type-hero" delay={0.15}
               lines={["Predict premium", "prices from", "your own data."]}
-              lineClassName={(i) => (i === 2 ? "bg-gradient-to-r from-gold via-gold-300 to-white bg-clip-text text-transparent" : undefined)} />
+              lineClassName={(i) => (i === 2 ? "bg-linear-to-r from-gold via-gold-300 to-white bg-clip-text text-transparent" : undefined)} />
             <Stagger>
               <Rise>
                 <p className="mt-6 max-w-xl type-lead text-white/70">
@@ -121,7 +121,7 @@ export default function Landing() {
                 </p>
               </Rise>
               <Rise className="mt-9 flex flex-wrap gap-3">
-                <ButtonLink href="/dashboard" variant="gold" className="!px-6 !py-3 text-[15px]">Explore Dashboard →</ButtonLink>
+                <ButtonLink href="/dashboard" variant="gold" className="px-6! py-3! text-[15px]">Explore Dashboard →</ButtonLink>
                 <a href="#how" className="inline-flex items-center rounded-xl border border-white/15 px-6 py-3 text-[15px] font-medium text-white transition hover:border-gold/50 hover:bg-white/5">
                   How It Works
                 </a>
@@ -139,7 +139,7 @@ export default function Landing() {
       {/* ---------------- Statement + facts ---------------- */}
       <section aria-labelledby="facts-h" className="border-t border-white/10 bg-ink">
         <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:py-32">
-          <SplitReveal id="facts-h" trigger="inView" className="type-hero !text-5xl sm:!text-6xl lg:!text-7xl"
+          <SplitReveal id="facts-h" trigger="inView" className="type-hero text-5xl! sm:text-6xl! lg:text-7xl!"
             lines={["Data in.", "Price out.", "Nothing invented."]} lineClassName={(i) => (i === 2 ? "text-white/40" : undefined)} />
           <dl className="mt-16 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
             {FACTS.map((f, i) => (
@@ -161,9 +161,9 @@ export default function Landing() {
       <HowItWorks />
 
       {/* ---------------- Models ---------------- */}
-      <section aria-labelledby="models-h" className="border-t border-white/10 bg-gradient-to-b from-ink-800 to-ink">
+      <section aria-labelledby="models-h" className="border-t border-white/10 bg-linear-to-b from-ink-800 to-ink">
         <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
-          <p className="label !text-gold">Three model families</p>
+          <p className="label text-gold!">Three model families</p>
           <SplitReveal id="models-h" trigger="inView" className="mt-4 max-w-3xl type-h1" lines={["Different strengths,", "one fair comparison."]} />
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {MODELS.map((m, i) => (
@@ -183,11 +183,11 @@ export default function Landing() {
       <section aria-labelledby="cta-h" className="relative isolate overflow-hidden border-t border-white/10 bg-ink">
         <div aria-hidden className="absolute left-1/2 top-1/2 -z-10 h-[420px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-maroon/30 blur-[140px]" />
         <div className="mx-auto max-w-7xl px-4 py-24 text-center sm:px-6 lg:py-32">
-          <SplitReveal id="cta-h" trigger="inView" className="type-hero !text-5xl sm:!text-6xl" lines={["Ready when", "your data is."]}
+          <SplitReveal id="cta-h" trigger="inView" className="type-hero text-5xl! sm:text-6xl!" lines={["Ready when", "your data is."]}
             lineClassName={(i) => (i === 1 ? "text-gold" : undefined)} />
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/datasets" variant="gold" className="!px-6 !py-3 text-[15px]">Upload a dataset</ButtonLink>
-            <ButtonLink href="/about" variant="secondary" className="!border-white/15 !bg-transparent !px-6 !py-3 text-[15px] !text-white hover:!border-gold/50">Read the methodology</ButtonLink>
+            <ButtonLink href="/datasets" variant="gold" className="px-6! py-3! text-[15px]">Upload a dataset</ButtonLink>
+            <ButtonLink href="/about" variant="secondary" className="border-white/15! bg-transparent! px-6! py-3! text-[15px] text-white! hover:border-gold/50!">Read the methodology</ButtonLink>
           </div>
         </div>
       </section>

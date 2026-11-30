@@ -5,31 +5,33 @@ import { AnimatePresence, motion } from "framer-motion";
 import { api, ApiError } from "@/lib/api";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspace } from "@/lib/workspace";
-import { cx, fmtDate, fmtNumber, fmtWithUnit } from "@/lib/format";
+import { fmtDate, fmtNumber, fmtWithUnit } from "@/lib/format";
 import type { FeatureSchema, PredictionResponse, TrainedModel } from "@/lib/types";
 import { Counter } from "@/components/motion";
-import { Alert, Badge, Button, ButtonLink, Card, CardHeader, EmptyState, LoadingBlock, PageHeader } from "@/components/ui";
+import { Alert, Badge, ButtonLink, Card, CardHeader, EmptyState, LoadingBlock, PageHeader } from "@/components/ui";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { NumberInput } from "@astryxdesign/core/NumberInput";
+import { Selector } from "@astryxdesign/core/Selector";
 
 function FeatureInput({ f, value, error, onChange }: { f: FeatureSchema; value: string; error?: string; onChange: (v: string) => void }) {
-  const id = `f-${f.name}`;
-  const describedBy = `${id}-hint${error ? ` ${id}-err` : ""}`;
+  const status = error ? { type: "error" as const, message: error } : undefined;
+  if (f.type === "numeric") {
+    // No min/max here on purpose: Astryx clamps to them, and out-of-range inputs must reach the API so it can warn.
+    return (
+      <NumberInput label={f.name} isRequired status={status} htmlName={f.name}
+        description={`Training range ${fmtNumber(f.min)} – ${fmtNumber(f.max)}${f.is_integer ? " · whole number" : ""}`}
+        placeholder={`e.g. ${fmtNumber(f.is_integer ? Math.round(f.median) : f.median)}`}
+        isIntegerOnly={f.is_integer}
+        value={value === "" ? null : Number(value)}
+        hasClear onChange={(n) => onChange(n == null ? "" : String(n))} />
+    );
+  }
   return (
-    <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink">{f.name} <span className="text-maroon" aria-hidden>*</span></label>
-      {f.type === "numeric" ? (
-        <input id={id} type="number" inputMode="decimal" step={f.is_integer ? "1" : "any"} required aria-invalid={!!error} aria-describedby={describedBy}
-          className={cx("input", error && "!border-maroon")} value={value} placeholder={`e.g. ${fmtNumber(f.is_integer ? Math.round(f.median) : f.median)}`} onChange={(e) => onChange(e.target.value)} />
-      ) : (
-        <select id={id} required aria-invalid={!!error} aria-describedby={describedBy} className={cx("input", error && "!border-maroon")} value={value} onChange={(e) => onChange(e.target.value)}>
-          <option value="">Select…</option>
-          {f.categories.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
-      )}
-      <p id={`${id}-hint`} className="mt-1 text-xs text-muted">
-        {f.type === "numeric" ? `Training range ${fmtNumber(f.min)} – ${fmtNumber(f.max)}${f.is_integer ? " · whole number" : ""}` : `${f.categories.length} categories seen in training`}
-      </p>
-      {error && <p id={`${id}-err`} className="mt-1 text-xs font-medium text-maroon">{error}</p>}
-    </div>
+    <Selector label={f.name} isRequired status={status} htmlName={f.name}
+      description={`${f.categories.length} categories seen in training`}
+      options={f.categories} hasSearch={f.categories.length > 8}
+      hasClear value={value || null} onChange={(v) => onChange(v ?? "")} />
   );
 }
 
@@ -116,14 +118,12 @@ export default function PredictPage() {
         <form onSubmit={submit} noValidate className="min-w-0 space-y-6">
           <Card>
             <CardHeader title="Model" />
-            <label htmlFor="model" className="sr-only">Trained model</label>
-            <select id="model" className="input" value={selected} onChange={(e) => setSelected(e.target.value)}>
-              {runs.map((group) => (
-                <optgroup key={group[0].run_id} label={`${group[0].target} · ${group[0].dataset_name} · ${fmtDate(group[0].trained_at)}`}>
-                  {group.map((m) => <option key={keyOf(m)} value={keyOf(m)}>{m.label}{m.is_best ? " (recommended)" : ""} — test MAE {fmtNumber(m.test_metrics.mae)}</option>)}
-                </optgroup>
-              ))}
-            </select>
+            <Selector label="Trained model" isLabelHidden value={selected} onChange={setSelected}
+              options={runs.map((group) => ({
+                type: "section" as const,
+                title: `${group[0].target} · ${group[0].dataset_name} · ${fmtDate(group[0].trained_at)}`,
+                options: group.map((m) => ({ value: keyOf(m), label: `${m.label}${m.is_best ? " (recommended)" : ""} — test MAE ${fmtNumber(m.test_metrics.mae)}` })),
+              }))} />
           </Card>
           <Card>
             <CardHeader title="Feature values" subtitle={`All ${model.feature_schema.length} fields are required — nothing is filled in silently. The target “${model.target}” is not an input.`} />
@@ -133,18 +133,18 @@ export default function PredictPage() {
                   onChange={(v) => { setValues((s) => ({ ...s, [f.name]: v })); setErrors((s) => { const n = { ...s }; delete n[f.name]; return n; }); }} />
               ))}
             </div>
-            {apiError && <div className="mt-4"><Alert tone="error">{apiError}</Alert></div>}
+            {apiError && <div className="mt-4"><Banner status="error" title={apiError} /></div>}
             <div className="mt-6 flex flex-wrap justify-end gap-3">
-              <Button type="button" variant="ghost" onClick={() => { setValues({}); setErrors({}); setResult(null); }}>Clear</Button>
-              <Button type="submit" loading={busy} className="!px-6">Predict {model.target}</Button>
+              <Button type="button" variant="ghost" label="Clear" onClick={() => { setValues({}); setErrors({}); setResult(null); }} />
+              <Button type="submit" variant="primary" isLoading={busy} label={`Predict ${model.target}`} />
             </div>
           </Card>
         </form>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="on-dark relative overflow-hidden rounded-2xl border border-maroon-700 bg-gradient-to-br from-ink via-ink-800 to-maroon-900 p-6 text-white shadow-lift" aria-live="polite">
+          <div className="on-dark relative overflow-hidden rounded-2xl border border-maroon-700 bg-linear-to-br from-ink via-ink-800 to-maroon-900 p-6 text-white shadow-lift" aria-live="polite">
             <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-gold/20 blur-3xl" />
-            <p className="label !text-gold">Estimated {model.target}</p>
+            <p className="label text-gold!">Estimated {model.target}</p>
             <AnimatePresence mode="wait">
               {result ? (
                 <motion.div key={result.prediction} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
@@ -160,7 +160,7 @@ export default function PredictPage() {
               )}
             </AnimatePresence>
           </div>
-          <Card className="mt-4 !p-4 text-xs text-muted">
+          <Card className="mt-4 p-4! text-xs text-muted">
             <p className="mb-1 font-semibold text-ink">About this model</p>
             <p>Test MAE {fmtNumber(model.test_metrics.mae)} · RMSE {fmtNumber(model.test_metrics.rmse)} · R² {fmtNumber(model.test_metrics.r2)}</p>
             {model.is_best && <Badge tone="maroon" className="mt-2">Recommended in its run</Badge>}

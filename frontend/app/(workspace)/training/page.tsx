@@ -64,7 +64,7 @@ function CancelControl({ run, onUpdate }: { run: TrainingRun; onUpdate: (r: Trai
           <button className="rounded-lg px-3 py-1.5 text-sm font-medium text-white/80 hover:bg-white/10" onClick={() => setConfirming(false)} autoFocus>
             Keep training
           </button>
-          <Button variant="gold" className="!px-3 !py-1.5" loading={busy} onClick={cancel}>Yes, cancel</Button>
+          <Button variant="gold" className="px-3! py-1.5!" loading={busy} onClick={cancel}>Yes, cancel</Button>
         </div>
       ) : (
         <button className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 text-sm font-medium text-white/85 transition hover:border-gold/60 hover:text-white"
@@ -81,14 +81,14 @@ function CancelControl({ run, onUpdate }: { run: TrainingRun; onUpdate: (r: Trai
 function RunStatus({ run, onUpdate }: { run: TrainingRun; onUpdate: (r: TrainingRun) => void }) {
   const r = run.result;
   return (
-    <Card className={cx("overflow-hidden", isActive(run.status) ? "!border-maroon-700 !bg-ink text-white" : "")}>
+    <Card className={cx("overflow-hidden", isActive(run.status) ? "border-maroon-700! bg-ink! text-white" : "")}>
       {isActive(run.status) && (
         <div className="on-dark">
           <div className="mb-4 flex items-center justify-between">
             <p className="type-h3">{run.status === "queued" ? "Waiting to start" : run.status === "cancelling" ? "Cancelling training" : "Training in progress"}</p>
             <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-60" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-gold" /></span>
           </div>
-          <div className="[&_*]:!text-white/80"><Progress value={run.progress} label={run.stage} /></div>
+          <div className="**:text-white/80!"><Progress value={run.progress} label={run.stage} /></div>
           {run.status !== "cancelling" && <p className="mt-3 text-xs text-white/60">You can leave this page — training continues on the server.</p>}
           <CancelControl run={run} onUpdate={onUpdate} />
         </div>
@@ -196,7 +196,7 @@ function TrainForm({ datasetId, profile, onStarted, defaultRows, maxRows }: {
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-6">
             <Card>
               <CardHeader title="2 · Features" subtitle={`${features.size} of ${featureCols.length} selected. Default exclusions are explained — override them only if you're sure.`}
-                action={<div className="flex gap-2"><Button type="button" variant="ghost" className="!py-1.5 text-xs" onClick={() => setFeatures(new Set(defaults.suggested_features))}>Reset to suggested</Button></div>} />
+                action={<div className="flex gap-2"><Button type="button" variant="ghost" className="py-1.5! text-xs" onClick={() => setFeatures(new Set(defaults.suggested_features))}>Reset to suggested</Button></div>} />
               <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                 {featureCols.map((c) => {
                   const reason = defaults.excluded[c.name];
@@ -281,7 +281,7 @@ function TrainForm({ datasetId, profile, onStarted, defaultRows, maxRows }: {
         </Alert>
       )}
       <div className="flex justify-end">
-        <Button type="submit" loading={busy} disabled={!target || features.size === 0 || models.size === 0} className="!px-6 !py-3">
+        <Button type="submit" loading={busy} disabled={!target || features.size === 0 || models.size === 0} className="px-6! py-3!">
           Train {models.size} model{models.size === 1 ? "" : "s"}
         </Button>
       </div>
@@ -340,7 +340,7 @@ export default function TrainingPage() {
             defaultRows={limits.data?.default_train_rows ?? 250_000} maxRows={limits.data?.max_train_rows ?? 2_000_000} onStarted={(r) => { setRun(r); ws.setRunId(r.id); window.scrollTo({ top: 0, behavior: "smooth" }); }} />}
         </div>
         <aside>
-          <Card className="!p-4">
+          <Card className="p-4!">
             <p className="label mb-3">Recent runs</p>
             {recent.length === 0 && <p className="text-sm text-muted">No runs yet.</p>}
             <ul className="space-y-2">

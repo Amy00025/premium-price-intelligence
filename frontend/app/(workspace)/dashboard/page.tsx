@@ -62,10 +62,10 @@ export default function Dashboard() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <Card>
           <CardHeader title="Held-out test metrics" subtitle={summary ? `${summary.split.n_test.toLocaleString()} test rows never seen in training` : undefined}
-            action={summary && <ButtonLink href="/compare" variant="secondary" className="!py-1.5 text-xs">Full comparison</ButtonLink>} />
+            action={summary && <ButtonLink href="/compare" variant="secondary" className="py-1.5! text-xs">Full comparison</ButtonLink>} />
           {!summary ? (
             <div className="rounded-xl bg-surface-50 p-6 text-center text-sm text-muted">
-              Metrics appear here once a training run completes. <ButtonLink href="/training" variant="ghost" className="!px-2 !py-1 text-maroon">Train models →</ButtonLink>
+              Metrics appear here once a training run completes. <ButtonLink href="/training" variant="ghost" className="px-2! py-1! text-maroon">Train models →</ButtonLink>
             </div>
           ) : (
             <div className="space-y-3">

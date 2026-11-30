@@ -69,7 +69,7 @@ export function Uploader({ onUploaded }: { onUploaded: (d: DatasetMeta) => void 
     const pct = progress.sentBytes / progress.totalBytes;
     const eta = (progress.totalBytes - progress.sentBytes) / (progress.bytesPerSecond || Infinity);
     return (
-      <Card className="!p-5" as="div">
+      <Card className="p-5!" as="div">
         <p className="truncate text-sm font-semibold text-ink" title={file.name}>{file.name}</p>
         <p className="mb-3 text-xs text-muted">{fmtBytes(file.size)}{progress.resumed ? " · resumed" : ""}</p>
         {progress.phase === "uploading" ? (
@@ -79,7 +79,7 @@ export function Uploader({ onUploaded }: { onUploaded: (d: DatasetMeta) => void 
               <span className="type-metric">{fmtBytes(progress.sentBytes)} of {fmtBytes(progress.totalBytes)}</span>
               <span className="type-metric">{progress.bytesPerSecond > 0 ? `${fmtBytes(progress.bytesPerSecond)}/s · ${fmtDuration(eta)} left` : "starting…"}</span>
             </p>
-            <Button variant="secondary" className="mt-4 w-full !py-2 text-xs" onClick={cancel}>Cancel upload</Button>
+            <Button variant="secondary" className="mt-4 w-full py-2! text-xs" onClick={cancel}>Cancel upload</Button>
           </>
         ) : (
           <p className="flex items-center gap-2 text-sm text-muted"><Spinner className="text-maroon" /> Finalizing upload…</p>
@@ -130,13 +130,13 @@ export function ImportCard({ onImported }: { onImported: (d: DatasetMeta) => voi
   };
 
   return (
-    <Card className="!p-4">
+    <Card className="p-4!">
       <div className="mb-2 flex items-center justify-between">
         <p className="label">Import from folder</p>
         <button className="text-xs font-medium text-maroon hover:underline" onClick={() => files.reload()}>Refresh</button>
       </div>
       <p className="mb-3 text-xs leading-relaxed text-muted">
-        Fastest for very large files: copy them into the project&apos;s <code className="rounded bg-surface-100 px-1 font-mono">data/import/</code> folder, then import here. Nothing is uploaded and your file is left untouched.
+        Fastest for very large files: copy them into the project&apos;s <code className="rounded-sm bg-surface-100 px-1 font-mono">data/import/</code> folder, then import here. Nothing is uploaded and your file is left untouched.
       </p>
       {files.data?.length === 0 && <p className="text-xs text-muted-light">No CSV or Excel files in the folder.</p>}
       <ul className="space-y-1.5">
@@ -146,7 +146,7 @@ export function ImportCard({ onImported }: { onImported: (d: DatasetMeta) => voi
               <span className="block truncate text-sm font-medium" title={f.filename}>{f.filename}</span>
               <span className="text-xs text-muted">{fmtBytes(f.size_bytes)} · {fmtDate(f.modified_at)}</span>
             </span>
-            <Button variant="secondary" className="!px-3 !py-1.5 text-xs" loading={busy === f.filename} disabled={!!busy} onClick={() => run(f.filename)}>Import</Button>
+            <Button variant="secondary" className="px-3! py-1.5! text-xs" loading={busy === f.filename} disabled={!!busy} onClick={() => run(f.filename)}>Import</Button>
           </li>
         ))}
       </ul>
@@ -178,7 +178,7 @@ export function ProcessingCard({ dataset, onDone }: { dataset: DatasetMeta; onDo
     return <Alert tone="error" title={`Couldn't process ${meta.name}`}>{meta.error}</Alert>;
   }
   return (
-    <div className="on-dark rounded-2xl border border-maroon-700 bg-gradient-to-br from-ink via-ink-800 to-maroon-900 p-6 text-white shadow-lift" role="status" aria-live="polite">
+    <div className="on-dark rounded-2xl border border-maroon-700 bg-linear-to-br from-ink via-ink-800 to-maroon-900 p-6 text-white shadow-lift" role="status" aria-live="polite">
       <div className="flex items-center gap-3">
         <Spinner className="h-5 w-5 text-gold" />
         <div>

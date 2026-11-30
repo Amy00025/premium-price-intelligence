@@ -1,19 +1,195 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Layer order must be declared before Tailwind loads (Astryx docs: "Add Astryx to an app that already uses Tailwind").
+   Astryx's reset sits below Tailwind; app utilities still win over Astryx component styles. */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
 
-:root {
-  --maroon: #8c1d40;
-  --gold: #ffc627;
-  --ink: #191919;
-  color-scheme: light;
+@import 'tailwindcss';
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+
+@theme {
+  --color-maroon-50: #fbf0f4;
+  --color-maroon-100: #f4d9e3;
+  --color-maroon-300: #c9647f;
+  --color-maroon-400: #b03a5e;
+  --color-maroon-600: #741634;
+  --color-maroon-700: #5c1129;
+  --color-maroon-900: #2e0815;
+  --color-maroon: #8c1d40;
+
+  --color-gold-50: #fff9e6;
+  --color-gold-100: #ffefc0;
+  --color-gold-300: #ffd766;
+  --color-gold-600: #e0a800;
+  --color-gold-700: #8a6500;
+  --color-gold: #ffc627;
+
+  --color-ink-600: #45474d;
+  --color-ink-700: #2e2f33;
+  --color-ink-800: #232326;
+  --color-ink: #191919;
+
+  --color-surface-50: #f7f8fa;
+  --color-surface-100: #eef0f4;
+  --color-surface-200: #e1e4ea;
+  --color-surface-300: #c9ced8;
+  --color-surface: #ffffff;
+
+  --color-muted: #5b6170;
+  --color-muted-light: #a9aeba;
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+  --radius-3xl: 28px;
+
+  --shadow-card:
+    0 1px 2px rgba(25, 25, 25, 0.04), 0 8px 24px -12px rgba(25, 25, 25, 0.12);
+  --shadow-lift:
+    0 2px 4px rgba(25, 25, 25, 0.05), 0 24px 48px -20px rgba(140, 29, 64, 0.28);
+  --shadow-glow:
+    0 0 0 1px rgba(255, 198, 39, 0.25), 0 0 40px -8px rgba(255, 198, 39, 0.35);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility type-hero {
+  /* ---------- Typography scale ----------
+     Headings: Manrope · Body: Inter · Numbers & identifiers: IBM Plex Mono.
+     Large display sizes get a slight negative tracking (Manrope is wide at size);
+     text sizes keep the font's natural spacing. */
+  @apply font-display text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl;
+}
+
+@utility type-h1 {
+  @apply font-display text-3xl font-semibold leading-[1.15] tracking-[-0.02em] sm:text-4xl;
+}
+
+@utility type-h2 {
+  @apply font-display text-xl font-semibold leading-snug tracking-[-0.01em];
+}
+
+@utility type-h3 {
+  @apply font-display text-lg font-semibold leading-snug;
+}
+
+@utility type-h4 {
+  @apply font-display text-base font-semibold leading-snug;
+}
+
+@utility type-lead {
+  @apply font-sans text-base leading-relaxed sm:text-lg;
+}
+
+@utility type-body {
+  @apply font-sans text-sm leading-relaxed;
+}
+
+@utility type-caption {
+  @apply font-sans text-xs leading-normal text-muted;
+}
+
+@utility label {
+  @apply font-sans text-xs font-medium uppercase tracking-[0.08em] text-muted;
+}
+
+@utility type-metric {
+  @apply font-mono font-medium tabular-nums tracking-[-0.01em];
+}
+
+@utility type-metric-lg {
+  @apply font-mono text-2xl font-medium leading-none tabular-nums tracking-[-0.02em] sm:text-[28px];
+}
+
+@utility type-metric-xl {
+  @apply font-mono text-4xl font-medium leading-none tabular-nums tracking-[-0.03em] sm:text-5xl;
+}
+
+@utility type-id {
+  @apply font-mono text-xs font-normal tabular-nums;
+}
+
+@utility card {
+  @apply rounded-2xl border border-surface-200 bg-white shadow-card;
+}
+
+@utility glass-dark {
+  @apply rounded-2xl border border-white/10 bg-white/4 backdrop-blur-md;
+}
+
+@utility input {
+  @apply w-full rounded-xl border border-surface-300 bg-white px-3 py-2 text-sm text-ink shadow-xs transition
+      placeholder:text-muted-light hover:border-muted-light focus:border-maroon focus:outline-hidden focus:ring-2 focus:ring-maroon/20
+      disabled:cursor-not-allowed disabled:bg-surface-100;
+}
+
+@utility skeleton {
+  @apply rounded-lg bg-[linear-gradient(90deg,#EEF0F4_0%,#F7F8FA_50%,#EEF0F4_100%)] bg-size-[200%_100%] animate-shimmer;
+}
+
+@utility grid-bg {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+@layer utilities {
+  :root {
+    --maroon: #8c1d40;
+    --gold: #ffc627;
+    --ink: #191919;
+    color-scheme: light;
+  }
 }
 
 @layer base {
+  /* The Astryx theme gives bare p, h1–h6, small, code and pre their own colour, size and weight (reset layer).
+     This app styles text on containers and lets children inherit, so hand those back to inheritance.
+     :where() keeps specificity at 0, so Tailwind preflight and the heading rule below still apply. */
+  :where(h1, h2, h3, h4, h5, h6, p, small, code, pre) { color: inherit; font-size: inherit; font-weight: inherit; line-height: inherit; font-family: inherit; }
   html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
   /* Inter for all body copy, navigation, buttons, forms, tables and labels. */
   body { @apply bg-surface-50 font-sans text-[15px] font-normal leading-relaxed text-ink; }
   button, input, select, textarea, table { font-family: inherit; }
+  /* Tailwind 4 dropped the pointer cursor on buttons; keep the v3 behaviour. */
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
   /* Manrope for every heading. Weight 600 by default — strong without being heavy. */
   h1, h2, h3, h4, h5, h6 { @apply font-display font-semibold text-balance; }
   /* IBM Plex Mono: equal-width digits so numbers line up and don't jitter while counting. */
@@ -21,39 +197,6 @@
   :focus-visible { outline: 2px solid var(--maroon); outline-offset: 2px; border-radius: 6px; }
   .on-dark :focus-visible { outline-color: var(--gold); }
   ::selection { background: rgba(255, 198, 39, 0.45); }
-}
-
-@layer components {
-  /* ---------- Typography scale ----------
-     Headings: Manrope · Body: Inter · Numbers & identifiers: IBM Plex Mono.
-     Large display sizes get a slight negative tracking (Manrope is wide at size);
-     text sizes keep the font's natural spacing. */
-  .type-hero    { @apply font-display text-5xl font-semibold leading-[1.05] tracking-[-0.025em] sm:text-6xl lg:text-7xl; }
-  .type-h1      { @apply font-display text-3xl font-semibold leading-[1.15] tracking-[-0.02em] sm:text-4xl; }
-  .type-h2      { @apply font-display text-xl font-semibold leading-snug tracking-[-0.01em]; }
-  .type-h3      { @apply font-display text-lg font-semibold leading-snug; }
-  .type-h4      { @apply font-display text-base font-semibold leading-snug; }
-  .type-lead    { @apply font-sans text-base leading-relaxed sm:text-lg; }
-  .type-body    { @apply font-sans text-sm leading-relaxed; }
-  .type-caption { @apply font-sans text-xs leading-normal text-muted; }
-  .label        { @apply font-sans text-xs font-medium uppercase tracking-[0.08em] text-muted; }
-  .type-metric    { @apply font-mono font-medium tabular-nums tracking-[-0.01em]; }
-  .type-metric-lg { @apply font-mono text-2xl font-medium leading-none tabular-nums tracking-[-0.02em] sm:text-[28px]; }
-  .type-metric-xl { @apply font-mono text-4xl font-medium leading-none tabular-nums tracking-[-0.03em] sm:text-5xl; }
-  .type-id      { @apply font-mono text-xs font-normal tabular-nums; }
-
-  .card { @apply rounded-2xl border border-surface-200 bg-white shadow-card; }
-  .glass-dark { @apply rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-md; }
-  .input {
-    @apply w-full rounded-xl border border-surface-300 bg-white px-3 py-2 text-sm text-ink shadow-sm transition
-      placeholder:text-muted-light hover:border-muted-light focus:border-maroon focus:outline-none focus:ring-2 focus:ring-maroon/20
-      disabled:cursor-not-allowed disabled:bg-surface-100;
-  }
-  .skeleton { @apply rounded-lg bg-[linear-gradient(90deg,#EEF0F4_0%,#F7F8FA_50%,#EEF0F4_100%)] bg-[length:200%_100%] animate-shimmer; }
-  .grid-bg {
-    background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
-    background-size: 56px 56px;
-  }
 }
 
 /* Hero zip scene: spinning rotors and a blinking beacon (disabled by the reduced-motion rule below). */

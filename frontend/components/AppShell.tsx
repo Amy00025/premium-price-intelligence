@@ -18,7 +18,7 @@ export const NAV = [
 export function Logo({ dark = false }: { dark?: boolean }) {
   return (
     <Link href="/" className="group flex items-center gap-2.5" aria-label="Premium Price Intelligence home">
-      <span aria-hidden className="relative grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-maroon to-maroon-900 shadow-[0_0_0_1px_rgba(255,198,39,.35)]">
+      <span aria-hidden className="relative grid h-8 w-8 place-items-center rounded-lg bg-linear-to-br from-maroon to-maroon-900 shadow-[0_0_0_1px_rgba(255,198,39,.35)]">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFC627" strokeWidth="2.4" strokeLinecap="round"><path d="M4 18 10 11l4 4 6-9" /></svg>
       </span>
       <span className={cx("font-display text-[15px] font-bold tracking-[-0.01em]", dark ? "text-white" : "text-ink")}>

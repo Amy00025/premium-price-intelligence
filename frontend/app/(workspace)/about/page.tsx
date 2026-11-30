@@ -79,7 +79,7 @@ export default function About() {
         {SECTIONS.map((s) => (
           <Card key={s.title}>
             <h2 className="mb-3 type-h3">{s.title}</h2>
-            <div className="text-sm leading-relaxed text-ink-600 [&_code]:rounded [&_code]:bg-surface-100 [&_code]:px-1 [&_code]:font-mono [&_code]:text-[12px]">{s.body}</div>
+            <div className="text-sm leading-relaxed text-ink-600 [&_code]:rounded-sm [&_code]:bg-surface-100 [&_code]:px-1 [&_code]:font-mono [&_code]:text-[12px]">{s.body}</div>
           </Card>
         ))}
       </div>

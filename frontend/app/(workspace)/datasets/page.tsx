@@ -64,8 +64,8 @@ function PreviewTable({ datasetId }: { datasetId: string }) {
         <div className="mt-3 flex items-center justify-between text-xs text-muted">
           <span>Page {data.page} of {data.total_pages} · {data.total_rows.toLocaleString()} rows</span>
           <div className="flex gap-2">
-            <Button variant="secondary" className="!px-3 !py-1.5 text-xs" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</Button>
-            <Button variant="secondary" className="!px-3 !py-1.5 text-xs" disabled={page >= data.total_pages} onClick={() => setPage((p) => p + 1)}>Next</Button>
+            <Button variant="secondary" className="px-3! py-1.5! text-xs" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</Button>
+            <Button variant="secondary" className="px-3! py-1.5! text-xs" disabled={page >= data.total_pages} onClick={() => setPage((p) => p + 1)}>Next</Button>
           </div>
         </div>
       )}
@@ -112,10 +112,10 @@ function DatasetView({ dataset }: { dataset: DatasetMeta }) {
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <Card className="!p-0">
+        <Card className="p-0!">
           <div className="flex flex-wrap items-center justify-between gap-3 p-5 pb-3">
             <h2 className="type-h3">Schema & quality</h2>
-            <input className="input !w-48 !py-1.5" placeholder="Filter columns…" aria-label="Filter columns" value={filter} onChange={(e) => setFilter(e.target.value)} />
+            <input className="input w-48! py-1.5!" placeholder="Filter columns…" aria-label="Filter columns" value={filter} onChange={(e) => setFilter(e.target.value)} />
           </div>
           <div className="max-h-[520px] overflow-auto">
             <table className="min-w-full text-left text-sm">
@@ -174,7 +174,7 @@ export default function DatasetsPage() {
         <aside className="space-y-4">
           <Uploader onUploaded={(d) => { ws.setDatasetId(d.id); reload(); }} />
           <ImportCard onImported={(d) => { ws.setDatasetId(d.id); reload(); }} />
-          <Card className="!p-4">
+          <Card className="p-4!">
             <p className="label mb-3">Your datasets</p>
             {loading && <LoadingBlock rows={2} />}
             {error && <Alert tone="error">{error.message}</Alert>}
