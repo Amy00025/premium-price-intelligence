@@ -8,6 +8,8 @@ import { useWorkspace } from "@/lib/workspace";
 import { cx, FLAG_LABELS, fmtBytes, fmtDate, fmtNumber } from "@/lib/format";
 import type { ColumnProfile, DatasetMeta } from "@/lib/types";
 import { Alert, Badge, Button, ButtonLink, Card, CardHeader, LoadingBlock, PageHeader, Stat } from "@/components/ui";
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { CorrelationHeatmap, Histogram, TopValues } from "@/features/charts";
 import { ImportCard, ProcessingCard, Uploader } from "@/features/upload";
 
@@ -38,34 +40,34 @@ function PreviewTable({ datasetId }: { datasetId: string }) {
   if (error) return <Alert tone="error">{error.message}</Alert>;
   return (
     <div>
-      <div className="relative overflow-x-auto rounded-xl border border-surface-200">
-        <table className="min-w-full text-left text-xs">
-          <thead className="sticky top-0 bg-surface-50">
-            <tr>
-              <th scope="col" className="px-3 py-2 font-medium text-muted">#</th>
-              {data?.columns.map((c) => <th key={c} scope="col" className="whitespace-nowrap px-3 py-2 font-semibold text-ink">{c}</th>)}
-            </tr>
-          </thead>
-          <tbody className={cx("divide-y divide-surface-100 transition-opacity", loading && "opacity-50")}>
+      <div className="relative overflow-x-auto rounded-xl border border-surface-200 [--container-padding-inline-start:0px] [--container-padding-inline-end:0px]">
+        <Table density="compact" hasHover className={cx("[&_:is(th,td):first-child]:pl-3 [&_:is(th,td):last-child]:pr-3 text-xs transition-opacity", loading && "opacity-50")}>
+          <TableHeader>
+            <TableRow isHeaderRow>
+              <TableHeaderCell scope="col" className="text-muted">#</TableHeaderCell>
+              {data?.columns.map((c) => <TableHeaderCell key={c} scope="col" className="whitespace-nowrap">{c}</TableHeaderCell>)}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {data?.rows.map((r, i) => (
-              <tr key={i} className="hover:bg-maroon-50/40">
-                <td className="px-3 py-1.5 font-mono text-muted">{(page - 1) * data.page_size + i + 1}</td>
+              <TableRow key={i}>
+                <TableCell className="font-mono text-muted">{(page - 1) * data.page_size + i + 1}</TableCell>
                 {data.columns.map((c) => {
                   const v = r[c];
-                  return <td key={c} className={cx("max-w-[220px] truncate whitespace-nowrap px-3 py-1.5 font-mono", v === null && "text-muted-light")}>{v === null ? "null" : String(v)}</td>;
+                  return <TableCell key={c} className={cx("max-w-[220px] truncate whitespace-nowrap font-mono", v === null && "text-muted-light")}>{v === null ? "null" : String(v)}</TableCell>;
                 })}
-              </tr>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
         {!data && loading && <div className="p-4"><LoadingBlock rows={4} /></div>}
       </div>
       {data && (
         <div className="mt-3 flex items-center justify-between text-xs text-muted">
           <span>Page {data.page} of {data.total_pages} · {data.total_rows.toLocaleString()} rows</span>
           <div className="flex gap-2">
-            <Button variant="secondary" className="px-3! py-1.5! text-xs" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</Button>
-            <Button variant="secondary" className="px-3! py-1.5! text-xs" disabled={page >= data.total_pages} onClick={() => setPage((p) => p + 1)}>Next</Button>
+            <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</Button>
+            <Button variant="secondary" size="sm" disabled={page >= data.total_pages} onClick={() => setPage((p) => p + 1)}>Next</Button>
           </div>
         </div>
       )}
@@ -115,31 +117,31 @@ function DatasetView({ dataset }: { dataset: DatasetMeta }) {
         <Card className="p-0!">
           <div className="flex flex-wrap items-center justify-between gap-3 p-5 pb-3">
             <h2 className="type-h3">Schema & quality</h2>
-            <input className="input w-48! py-1.5!" placeholder="Filter columns…" aria-label="Filter columns" value={filter} onChange={(e) => setFilter(e.target.value)} />
+            <TextInput label="Filter columns" isLabelHidden size="sm" width={192} placeholder="Filter columns…" hasClear value={filter} onChange={setFilter} />
           </div>
-          <div className="max-h-[520px] overflow-auto">
-            <table className="min-w-full text-left text-sm">
-              <thead className="sticky top-0 z-10 bg-white text-xs text-muted">
-                <tr className="border-b border-surface-200">
-                  <th scope="col" className="px-5 py-2 font-medium">Column</th>
-                  <th scope="col" className="px-3 py-2 font-medium">Type</th>
-                  <th scope="col" className="px-3 py-2 text-right font-medium">Missing</th>
-                  <th scope="col" className="px-3 py-2 text-right font-medium">Unique</th>
-                  <th scope="col" className="px-5 py-2 font-medium">Flags</th>
-                </tr>
-              </thead>
-              <tbody>
+          <div className="max-h-[520px] overflow-auto [--container-padding-inline-start:0px] [--container-padding-inline-end:0px]">
+            <Table hasHover className="[&_:is(th,td):first-child]:pl-5 [&_:is(th,td):last-child]:pr-5">
+              <TableHeader>
+                <TableRow isHeaderRow>
+                  <TableHeaderCell scope="col">Column</TableHeaderCell>
+                  <TableHeaderCell scope="col">Type</TableHeaderCell>
+                  <TableHeaderCell scope="col" className="text-right">Missing</TableHeaderCell>
+                  <TableHeaderCell scope="col" className="text-right">Unique</TableHeaderCell>
+                  <TableHeaderCell scope="col">Flags</TableHeaderCell>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {cols.map((c) => (
-                  <tr key={c.name} onClick={() => setSelected(c.name)} className={cx("cursor-pointer border-b border-surface-100 transition-colors", col?.name === c.name ? "bg-maroon-50" : "hover:bg-surface-50")}>
-                    <td className="px-5 py-2"><button className="text-left font-medium text-ink" onClick={() => setSelected(c.name)}>{c.name}</button></td>
-                    <td className="px-3 py-2 text-muted">{c.inferred_type}</td>
-                    <td className={cx("px-3 py-2 text-right font-mono", c.missing ? "text-maroon" : "text-muted")}>{c.missing ? `${c.missing} (${c.missing_pct}%)` : "0"}</td>
-                    <td className="px-3 py-2 text-right font-mono text-muted">{c.unique.toLocaleString()}</td>
-                    <td className="px-5 py-2"><div className="flex flex-wrap gap-1">{c.flags.map((f) => <Badge key={f} tone="warning">{FLAG_LABELS[f] ?? f}</Badge>)}</div></td>
-                  </tr>
+                  <TableRow key={c.name} onClick={() => setSelected(c.name)} className={cx("cursor-pointer", col?.name === c.name && "bg-maroon-50")}>
+                    <TableCell className="whitespace-nowrap"><button type="button" className="text-left font-medium text-ink" aria-pressed={col?.name === c.name} onClick={() => setSelected(c.name)}>{c.name}</button></TableCell>
+                    <TableCell className="text-muted">{c.inferred_type}</TableCell>
+                    <TableCell className={cx("text-right font-mono", c.missing ? "text-maroon" : "text-muted")}>{c.missing ? `${c.missing} (${c.missing_pct}%)` : "0"}</TableCell>
+                    <TableCell className="text-right font-mono text-muted">{c.unique.toLocaleString()}</TableCell>
+                    <TableCell><div className="flex gap-1 whitespace-nowrap">{c.flags.map((f) => <Badge key={f} tone="warning">{FLAG_LABELS[f] ?? f}</Badge>)}</div></TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </Card>
         <Card>

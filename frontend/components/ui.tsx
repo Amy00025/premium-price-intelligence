@@ -1,39 +1,64 @@
 "use client";
 
-import Link from "next/link";
+import { Children, isValidElement, type MouseEventHandler, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { Badge as AxBadge } from "@astryxdesign/core/Badge";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button as AxButton } from "@astryxdesign/core/Button";
+import { Card as AxCard } from "@astryxdesign/core/Card";
+import { EmptyState as AxEmptyState } from "@astryxdesign/core/EmptyState";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
+import { Skeleton as AxSkeleton } from "@astryxdesign/core/Skeleton";
+import { Spinner as AxSpinner } from "@astryxdesign/core/Spinner";
 import { cx } from "@/lib/format";
 
-type Variant = "primary" | "secondary" | "ghost" | "gold" | "danger";
-const variants: Record<Variant, string> = {
-  primary: "bg-maroon text-white hover:bg-maroon-600 shadow-[0_8px_24px_-10px_rgba(140,29,64,.7)]",
-  gold: "bg-gold text-ink hover:bg-gold-300 shadow-glow",
-  secondary: "bg-white text-ink border border-surface-300 hover:border-maroon/40 hover:text-maroon",
-  ghost: "text-ink hover:bg-surface-100",
-  danger: "bg-white text-maroon-600 border border-maroon-100 hover:bg-maroon-50",
-};
-const base = "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition duration-200 ease-out active:scale-[.98] disabled:pointer-events-none disabled:opacity-50";
+/*
+ * Shared UI, built on Astryx. The props match the app's earlier hand-rolled components,
+ * so pages keep calling <Button variant="gold" size="sm"> etc. and get Astryx underneath.
+ */
 
-export function Button({ variant = "primary", className, loading, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; loading?: boolean }) {
+/** Plain text of a ReactNode, for Astryx's required accessible `label`. */
+function textOf(node: ReactNode): string {
+  let out = "";
+  Children.forEach(node, (c) => {
+    if (typeof c === "string" || typeof c === "number") out += c;
+    else if (isValidElement<{ children?: ReactNode }>(c)) out += textOf(c.props.children);
+  });
+  return out.replace(/\s+/g, " ").trim();
+}
+
+type Variant = "primary" | "secondary" | "ghost" | "gold" | "danger";
+type Size = "sm" | "md" | "lg";
+const axVariant = { primary: "primary", secondary: "secondary", ghost: "ghost", danger: "destructive", gold: "primary" } as const;
+// Astryx has no gold button; the brand CTA keeps its colours as a utility override (utilities outrank Astryx's layer).
+const variantClass: Partial<Record<Variant, string>> = { gold: "bg-gold! text-ink! hover:bg-gold-300! shadow-glow" };
+
+type ButtonProps = {
+  variant?: Variant; size?: Size; loading?: boolean; disabled?: boolean; className?: string; children: ReactNode;
+  type?: "button" | "submit" | "reset"; onClick?: MouseEventHandler<HTMLButtonElement>; autoFocus?: boolean; "aria-label"?: string;
+};
+
+export function Button({ variant = "primary", size = "md", loading, disabled, className, children, autoFocus, "aria-label": ariaLabel, ...rest }: ButtonProps) {
   return (
-    <button className={cx(base, variants[variant], className)} disabled={loading || rest.disabled} aria-busy={loading || undefined} {...rest}>
-      {loading && <Spinner />}
+    <AxButton {...rest} label={ariaLabel ?? textOf(children)} variant={axVariant[variant]} size={size}
+      isLoading={loading} isDisabled={disabled} className={cx(variantClass[variant], className)}
+      ref={autoFocus ? (el) => el?.focus() : undefined}>
       {children}
-    </button>
+    </AxButton>
   );
 }
 
-export function ButtonLink({ href, variant = "primary", className, children }: { href: string; variant?: Variant; className?: string; children: ReactNode }) {
-  return <Link href={href} className={cx(base, variants[variant], className)}>{children}</Link>;
+export function ButtonLink({ href, variant = "primary", size = "md", className, children }: { href: string; variant?: Variant; size?: Size; className?: string; children: ReactNode }) {
+  // Astryx renders an <a> through the LinkProvider (next/link) when href is set.
+  return <AxButton href={href} label={textOf(children)} variant={axVariant[variant]} size={size} className={cx(variantClass[variant], className)}>{children}</AxButton>;
 }
 
 export function Spinner({ className }: { className?: string }) {
-  return <span aria-hidden className={cx("inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent", className)} />;
+  return <AxSpinner size="sm" shade="inherit" className={className} />;
 }
 
-export function Card({ className, children, as: As = "section" }: { className?: string; children: ReactNode; as?: "section" | "div" | "article" }) {
-  return <As className={cx("card p-5 sm:p-6", className)}>{children}</As>;
+export function Card({ className, children }: { className?: string; children: ReactNode; as?: "section" | "div" | "article" }) {
+  return <AxCard elevation="low" padding={6} className={className}>{children}</AxCard>;
 }
 
 export function CardHeader({ title, subtitle, action }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode }) {
@@ -62,53 +87,34 @@ export function PageHeader({ eyebrow, title, description, action }: { eyebrow?: 
 }
 
 type Tone = "neutral" | "maroon" | "gold" | "success" | "warning";
-const tones: Record<Tone, string> = {
-  neutral: "bg-surface-100 text-ink-600 border-surface-200",
-  maroon: "bg-maroon-50 text-maroon-700 border-maroon-100",
-  gold: "bg-gold-50 text-gold-700 border-gold-100",
-  success: "bg-emerald-50 text-emerald-800 border-emerald-100",
-  warning: "bg-amber-50 text-amber-900 border-amber-200",
-};
+const badgeVariant = { neutral: "neutral", maroon: "red", gold: "yellow", success: "success", warning: "warning" } as const;
 export function Badge({ tone = "neutral", children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
-  return <span className={cx("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium", tones[tone], className)}>{children}</span>;
+  return <AxBadge variant={badgeVariant[tone]} label={children} className={className} />;
 }
 
 export function Alert({ tone = "warning", title, children }: { tone?: "warning" | "error" | "info"; title?: string; children: ReactNode }) {
-  const styles = {
-    warning: "border-amber-200 bg-amber-50 text-amber-950",
-    error: "border-maroon-100 bg-maroon-50 text-maroon-700",
-    info: "border-surface-200 bg-surface-50 text-ink-600",
-  }[tone];
-  return (
-    <div role={tone === "error" ? "alert" : "status"} className={cx("rounded-xl border px-4 py-3 text-sm", styles)}>
-      {title && <p className="mb-0.5 font-medium">{title}</p>}
-      <div className="leading-relaxed">{children}</div>
-    </div>
-  );
+  // Banner needs a title; a body-only alert shows its text as the title.
+  return title ? <Banner status={tone} title={title} description={children} /> : <Banner status={tone} title={children} />;
 }
 
-export function EmptyState({ icon, title, description, action }: { icon?: ReactNode; title: string; description: ReactNode; action?: ReactNode }) {
+export function EmptyState({ icon, title, description, action }: { icon?: ReactNode; title: string; description: string; action?: ReactNode }) {
   return (
-    <div className="card flex flex-col items-center px-6 py-14 text-center">
-      <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-linear-to-br from-maroon to-maroon-700 text-gold shadow-lift" aria-hidden>
-        {icon ?? <DataIcon />}
-      </div>
-      <h2 className="type-h2 text-ink">{title}</h2>
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">{description}</p>
-      {action && <div className="mt-6">{action}</div>}
-    </div>
+    <AxCard elevation="low" padding={8}>
+      <AxEmptyState title={title} description={description} headingLevel={2} actions={action}
+        icon={<span className="grid h-14 w-14 place-items-center rounded-2xl bg-linear-to-br from-maroon to-maroon-700 text-gold shadow-lift">{icon ?? <DataIcon />}</span>} />
+    </AxCard>
   );
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cx("skeleton", className)} aria-hidden />;
+  return <AxSkeleton className={className} />;
 }
 
 export function LoadingBlock({ label = "Loading…", rows = 3 }: { label?: string; rows?: number }) {
   return (
     <div role="status" aria-live="polite" className="space-y-3">
       <span className="sr-only">{label}</span>
-      {Array.from({ length: rows }).map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
+      {Array.from({ length: rows }).map((_, i) => <AxSkeleton key={i} index={i} height={64} width="100%" />)}
     </div>
   );
 }
@@ -138,13 +144,5 @@ export function DataIcon() {
 }
 
 export function Progress({ value, label }: { value: number; label: string }) {
-  const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
-  return (
-    <div>
-      <div className="mb-1.5 flex justify-between gap-3 text-xs font-medium text-muted"><span>{label}</span><span className="type-metric">{pct}%</span></div>
-      <div className="h-2 overflow-hidden rounded-full bg-surface-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
-        <motion.div className="h-full rounded-full bg-linear-to-r from-maroon via-maroon-400 to-gold" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.6 }} />
-      </div>
-    </div>
-  );
+  return <ProgressBar value={Math.round(Math.max(0, Math.min(1, value)) * 100)} max={100} label={label} hasValueLabel />;
 }

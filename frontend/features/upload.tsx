@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { cancelChunkedUpload, chunkedUpload, type UploadProgress } from "@/lib/chunkedUpload";
-import { cx, fmtBytes, fmtDate } from "@/lib/format";
+import { fmtBytes, fmtDate } from "@/lib/format";
 import { useAsync } from "@/lib/useAsync";
 import type { DatasetMeta } from "@/lib/types";
+import { FileInput } from "@astryxdesign/core/FileInput";
 import { Alert, Button, Card, Progress, Spinner } from "@/components/ui";
 
 function fmtDuration(s: number) {
@@ -16,10 +17,8 @@ function fmtDuration(s: number) {
 }
 
 export function Uploader({ onUploaded }: { onUploaded: (d: DatasetMeta) => void }) {
-  const input = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | null>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [drag, setDrag] = useState(false);
   const [progress, setProgress] = useState<UploadProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const limits = useAsync(() => api.limits(), []);
@@ -56,7 +55,6 @@ export function Uploader({ onUploaded }: { onUploaded: (d: DatasetMeta) => void 
       setProgress(null);
       setFile(null);
       abort.current = null;
-      if (input.current) input.current.value = "";
     }
   }, [busy, maxBytes, maxExcel, onUploaded]);
 
@@ -79,7 +77,7 @@ export function Uploader({ onUploaded }: { onUploaded: (d: DatasetMeta) => void 
               <span className="type-metric">{fmtBytes(progress.sentBytes)} of {fmtBytes(progress.totalBytes)}</span>
               <span className="type-metric">{progress.bytesPerSecond > 0 ? `${fmtBytes(progress.bytesPerSecond)}/s · ${fmtDuration(eta)} left` : "starting…"}</span>
             </p>
-            <Button variant="secondary" className="mt-4 w-full py-2! text-xs" onClick={cancel}>Cancel upload</Button>
+            <Button variant="secondary" size="sm" className="mt-4 w-full" onClick={cancel}>Cancel upload</Button>
           </>
         ) : (
           <p className="flex items-center gap-2 text-sm text-muted"><Spinner className="text-maroon" /> Finalizing upload…</p>
@@ -90,22 +88,12 @@ export function Uploader({ onUploaded }: { onUploaded: (d: DatasetMeta) => void 
 
   return (
     <div>
-      <label
-        onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
-        onDragLeave={() => setDrag(false)}
-        onDrop={(e) => { e.preventDefault(); setDrag(false); handle(e.dataTransfer.files[0]); }}
-        className={cx(
-          "group relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed px-6 py-10 text-center transition",
-          drag ? "border-maroon bg-maroon-50" : "border-surface-300 bg-white hover:border-maroon/50 hover:bg-surface-50",
-        )}
-      >
-        <input ref={input} type="file" accept=".csv,.xlsx" className="sr-only" onChange={(e) => handle(e.target.files?.[0])} />
-        <span className="mb-3 grid h-12 w-12 place-items-center rounded-xl bg-maroon text-gold shadow-lift transition group-hover:scale-105">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></svg>
-        </span>
-        <span className="type-h4 text-ink">Drop a CSV or Excel file, or click to browse</span>
-        <span className="mt-1 text-xs text-muted">CSV up to {fmtBytes(maxBytes)} · Excel up to {fmtBytes(maxExcel)} · uploads resume if interrupted</span>
-      </label>
+      {/* value stays null: a picked file moves straight into the chunked upload view above. Size limits differ
+          for CSV and Excel, so handle() checks them rather than FileInput's single maxSize. */}
+      <FileInput mode="dropzone" label="Dataset file" isLabelHidden accept=".csv,.xlsx" value={null}
+        onChange={(f) => handle(Array.isArray(f) ? f[0] : f ?? undefined)}
+        placeholder="Drop a CSV or Excel file, or click to browse"
+        description={`CSV up to ${fmtBytes(maxBytes)} · Excel up to ${fmtBytes(maxExcel)} · uploads resume if interrupted`} />
       {error && <div className="mt-3"><Alert tone="error" title="Couldn't upload that file">{error}</Alert></div>}
     </div>
   );
@@ -133,7 +121,7 @@ export function ImportCard({ onImported }: { onImported: (d: DatasetMeta) => voi
     <Card className="p-4!">
       <div className="mb-2 flex items-center justify-between">
         <p className="label">Import from folder</p>
-        <button className="text-xs font-medium text-maroon hover:underline" onClick={() => files.reload()}>Refresh</button>
+        <Button variant="ghost" size="sm" onClick={() => files.reload()}>Refresh</Button>
       </div>
       <p className="mb-3 text-xs leading-relaxed text-muted">
         Fastest for very large files: copy them into the project&apos;s <code className="rounded-sm bg-surface-100 px-1 font-mono">data/import/</code> folder, then import here. Nothing is uploaded and your file is left untouched.
@@ -146,7 +134,7 @@ export function ImportCard({ onImported }: { onImported: (d: DatasetMeta) => voi
               <span className="block truncate text-sm font-medium" title={f.filename}>{f.filename}</span>
               <span className="text-xs text-muted">{fmtBytes(f.size_bytes)} · {fmtDate(f.modified_at)}</span>
             </span>
-            <Button variant="secondary" className="px-3! py-1.5! text-xs" loading={busy === f.filename} disabled={!!busy} onClick={() => run(f.filename)}>Import</Button>
+            <Button variant="secondary" size="sm" loading={busy === f.filename} disabled={!!busy} onClick={() => run(f.filename)}>Import</Button>
           </li>
         ))}
       </ul>

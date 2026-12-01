@@ -95,7 +95,7 @@ export default function Landing() {
           <nav aria-label="Primary" className="flex items-center gap-1 text-sm">
             <a href="#how" className="hidden rounded-lg px-3 py-2 text-white/70 transition hover:text-white sm:block">How it works</a>
             <a href="/about" className="hidden rounded-lg px-3 py-2 text-white/70 transition hover:text-white sm:block">Methodology</a>
-            <ButtonLink href="/dashboard" variant="gold" className="ml-2 py-2!">Open app</ButtonLink>
+            <ButtonLink href="/dashboard" variant="gold" size="sm" className="ml-2">Open app</ButtonLink>
           </nav>
         </header>
 
@@ -121,10 +121,8 @@ export default function Landing() {
                 </p>
               </Rise>
               <Rise className="mt-9 flex flex-wrap gap-3">
-                <ButtonLink href="/dashboard" variant="gold" className="px-6! py-3! text-[15px]">Explore Dashboard →</ButtonLink>
-                <a href="#how" className="inline-flex items-center rounded-xl border border-white/15 px-6 py-3 text-[15px] font-medium text-white transition hover:border-gold/50 hover:bg-white/5">
-                  How It Works
-                </a>
+                <ButtonLink href="/dashboard" variant="gold" size="lg" className="h-12! px-6! text-[15px]!">Explore Dashboard →</ButtonLink>
+                <ButtonLink href="#how" variant="secondary" size="lg" className="h-12! px-6! text-[15px]! border! border-white/15! bg-transparent! text-white! hover:border-gold/50! hover:bg-white/5!">How It Works</ButtonLink>
               </Rise>
             </Stagger>
           </div>
@@ -186,8 +184,8 @@ export default function Landing() {
           <SplitReveal id="cta-h" trigger="inView" className="type-hero text-5xl! sm:text-6xl!" lines={["Ready when", "your data is."]}
             lineClassName={(i) => (i === 1 ? "text-gold" : undefined)} />
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/datasets" variant="gold" className="px-6! py-3! text-[15px]">Upload a dataset</ButtonLink>
-            <ButtonLink href="/about" variant="secondary" className="border-white/15! bg-transparent! px-6! py-3! text-[15px] text-white! hover:border-gold/50!">Read the methodology</ButtonLink>
+            <ButtonLink href="/datasets" variant="gold" size="lg" className="h-12! px-6! text-[15px]!">Upload a dataset</ButtonLink>
+            <ButtonLink href="/about" variant="secondary" size="lg" className="h-12! px-6! text-[15px]! border! border-white/15! bg-transparent! text-white! hover:border-gold/50! hover:bg-white/5!">Read the methodology</ButtonLink>
           </div>
         </div>
       </section>

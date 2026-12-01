@@ -8,6 +8,9 @@ import { useWorkspace } from "@/lib/workspace";
 import { cx, fmtDate, fmtNumber, MODEL_COLORS } from "@/lib/format";
 import type { ModelKey, ModelResult, TrainingResult } from "@/lib/types";
 import { Alert, Badge, ButtonLink, Card, CardHeader, EmptyState, LoadingBlock, PageHeader } from "@/components/ui";
+import { Selector } from "@astryxdesign/core/Selector";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
 import { ActualVsPredicted, Histogram, ImportanceChart, MetricBars, ResidualScatter } from "@/features/charts";
 
 const EXPLAIN = [
@@ -91,11 +94,8 @@ export default function ComparePage() {
       <PageHeader eyebrow="Model Comparison" title="Compare on held-out data"
         description={<>Target <span className="font-semibold text-ink">{r.target}</span>{r.target_unit ? ` (${r.target_unit})` : ""} · {run.data.dataset_name} · trained {fmtDate(r.trained_at)}</>}
         action={completed.length > 1 ? (
-          <label className="text-sm"><span className="sr-only">Training run</span>
-            <select className="input w-auto!" value={runId} onChange={(e) => ws.setRunId(e.target.value)}>
-              {completed.map((c) => <option key={c.id} value={c.id}>{c.result_summary?.target} · {c.dataset_name} · {fmtDate(c.created_at)}</option>)}
-            </select>
-          </label>
+          <Selector label="Training run" isLabelHidden width={340} value={runId} onChange={ws.setRunId}
+            options={completed.map((c) => ({ value: c.id, label: `${c.result_summary?.target} · ${c.dataset_name} · ${fmtDate(c.created_at)}` }))} />
         ) : undefined} />
 
       <div className="space-y-6">
@@ -117,41 +117,42 @@ export default function ComparePage() {
 
         <Card className="p-0! overflow-hidden">
           <div className="p-5 pb-2"><h2 className="type-h3">Test-set metrics</h2></div>
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
-              <thead className="text-xs text-muted">
-                <tr className="border-b border-surface-200">
-                  <th scope="col" className="px-5 py-2 text-left font-medium">Model</th>
-                  <th scope="col" className="px-3 py-2 text-right font-medium">MAE ↓</th>
-                  <th scope="col" className="px-3 py-2 text-right font-medium">RMSE ↓</th>
-                  <th scope="col" className="px-3 py-2 text-right font-medium">R² ↑</th>
-                  <th scope="col" className="px-3 py-2 text-right font-medium">CV RMSE (train)</th>
-                  <th scope="col" className="px-5 py-2 text-right font-medium">Train R²</th>
-                </tr>
-              </thead>
-              <tbody>
+          {/* this card has no padding, so cancel Astryx's bleed-to-card-edge offset */}
+          <div className="overflow-x-auto [--container-padding-inline-start:0px] [--container-padding-inline-end:0px]">
+            <Table hasHover className="[&_:is(th,td):first-child]:pl-5 [&_:is(th,td):last-child]:pr-5">
+              <TableHeader>
+                <TableRow isHeaderRow>
+                  <TableHeaderCell scope="col">Model</TableHeaderCell>
+                  <TableHeaderCell scope="col" className="text-right">MAE ↓</TableHeaderCell>
+                  <TableHeaderCell scope="col" className="text-right">RMSE ↓</TableHeaderCell>
+                  <TableHeaderCell scope="col" className="text-right">R² ↑</TableHeaderCell>
+                  <TableHeaderCell scope="col" className="text-right">CV RMSE (train)</TableHeaderCell>
+                  <TableHeaderCell scope="col" className="text-right">Train R²</TableHeaderCell>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {models.map((m) => (
-                  <tr key={m.key} className={cx("border-b border-surface-100", m.key === r.best_model && "bg-maroon-50/50")}>
-                    <th scope="row" className="px-5 py-3 text-left font-medium">
+                  <TableRow key={m.key} className={cx(m.key === r.best_model && "bg-maroon-50/50")}>
+                    <TableCell scope="row" className="font-medium">
                       <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: MODEL_COLORS[m.key] }} />{m.label}{m.key === r.best_model && <Badge tone="maroon">Recommended</Badge>}</span>
                       {m.warnings.map((w) => <span key={w} className="mt-1 block text-xs font-normal text-amber-900">⚠ {w}</span>)}
-                    </th>
-                    <td className="px-3 py-3 text-right font-mono">{fmtNumber(m.test_metrics.mae)}</td>
-                    <td className="px-3 py-3 text-right font-mono">{fmtNumber(m.test_metrics.rmse)}</td>
-                    <td className="px-3 py-3 text-right font-mono">{fmtNumber(m.test_metrics.r2)}</td>
-                    <td className="px-3 py-3 text-right font-mono text-muted">{fmtNumber(m.cv_rmse_mean)} <span className="text-xs">± {fmtNumber(m.cv_rmse_std, 2)}</span></td>
-                    <td className="px-5 py-3 text-right font-mono text-muted">{fmtNumber(m.train_metrics.r2)}</td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="text-right font-mono">{fmtNumber(m.test_metrics.mae)}</TableCell>
+                    <TableCell className="text-right font-mono">{fmtNumber(m.test_metrics.rmse)}</TableCell>
+                    <TableCell className="text-right font-mono">{fmtNumber(m.test_metrics.r2)}</TableCell>
+                    <TableCell className="text-right font-mono text-muted">{fmtNumber(m.cv_rmse_mean)} <span className="text-xs">± {fmtNumber(m.cv_rmse_std, 2)}</span></TableCell>
+                    <TableCell className="text-right font-mono text-muted">{fmtNumber(m.train_metrics.r2)}</TableCell>
+                  </TableRow>
                 ))}
-                <tr className="text-muted">
-                  <th scope="row" className="px-5 py-3 text-left font-medium">Mean baseline <span className="block text-xs font-normal">{r.baseline.description}</span></th>
-                  <td className="px-3 py-3 text-right font-mono">{fmtNumber(r.baseline.test_metrics.mae)}</td>
-                  <td className="px-3 py-3 text-right font-mono">{fmtNumber(r.baseline.test_metrics.rmse)}</td>
-                  <td className="px-3 py-3 text-right font-mono">{fmtNumber(r.baseline.test_metrics.r2)}</td>
-                  <td className="px-3 py-3 text-right">—</td><td className="px-5 py-3 text-right">—</td>
-                </tr>
-              </tbody>
-            </table>
+                <TableRow className="text-muted">
+                  <TableCell scope="row" className="font-medium">Mean baseline <span className="block text-xs font-normal">{r.baseline.description}</span></TableCell>
+                  <TableCell className="text-right font-mono">{fmtNumber(r.baseline.test_metrics.mae)}</TableCell>
+                  <TableCell className="text-right font-mono">{fmtNumber(r.baseline.test_metrics.rmse)}</TableCell>
+                  <TableCell className="text-right font-mono">{fmtNumber(r.baseline.test_metrics.r2)}</TableCell>
+                  <TableCell className="text-right">—</TableCell><TableCell className="text-right">—</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </div>
         </Card>
 
@@ -172,14 +173,10 @@ export default function ComparePage() {
 
         <Card>
           <CardHeader title="Model diagnostics" />
-          <div role="tablist" aria-label="Model" className="mb-5 inline-flex rounded-xl bg-surface-100 p-1">
-            {models.map((m) => (
-              <button key={m.key} role="tab" aria-selected={active.key === m.key} onClick={() => setTab(m.key)}
-                className={cx("relative rounded-lg px-4 py-1.5 text-sm font-medium transition", active.key === m.key ? "text-ink" : "text-muted hover:text-ink")}>
-                {active.key === m.key && <motion.span layoutId="diag-tab" className="absolute inset-0 rounded-lg bg-white shadow-card" />}
-                <span className="relative">{m.label}</span>
-              </button>
-            ))}
+          <div className="mb-5">
+            <SegmentedControl label="Model" value={active.key} onChange={(v) => setTab(v as ModelKey)}>
+              {models.map((m) => <SegmentedControlItem key={m.key} value={m.key} label={m.label} />)}
+            </SegmentedControl>
           </div>
           <ModelDiagnostics m={active} result={r} />
         </Card>

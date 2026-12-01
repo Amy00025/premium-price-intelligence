@@ -8,6 +8,13 @@ import { useWorkspace } from "@/lib/workspace";
 import { isActive } from "@/lib/runs";
 import { cx, fmtDate, fmtNumber, MODEL_COLORS } from "@/lib/format";
 import type { DatasetProfile, ModelKey, TrainingDefaults, TrainingRun, TrainRequest } from "@/lib/types";
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
+import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { NumberInput as AxNumberInput } from "@astryxdesign/core/NumberInput";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Slider } from "@astryxdesign/core/Slider";
+import { Switch } from "@astryxdesign/core/Switch";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { Alert, Badge, Button, ButtonLink, Card, CardHeader, EmptyState, LoadingBlock, PageHeader, Progress, Spinner } from "@/components/ui";
 
 const MODEL_OPTIONS: { key: ModelKey; label: string; note: string }[] = [
@@ -22,18 +29,10 @@ const DEFAULT_HP: TrainRequest["hyperparameters"] = {
   neural_network: { hidden_layers: [64, 32], alpha: 0.001, learning_rate: 0.001, max_iter: 800 },
 };
 
-function Field({ label, hint, children, id }: { label: string; hint?: string; children: React.ReactNode; id: string }) {
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink">{label}</label>
-      {children}
-      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
-    </div>
-  );
-}
-
-function NumberInput({ id, value, onChange, step = "any", min, max }: { id: string; value: number | null; onChange: (v: number | null) => void; step?: string; min?: number; max?: number }) {
-  return <input id={id} type="number" className="input" step={step} min={min} max={max} value={value ?? ""} onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))} />;
+/** Astryx number field; empty is allowed (null). Entries outside min/max are clamped on blur. */
+function Num({ label, hint, value, onChange, step, min, max }: { label: string; hint?: string; value: number | null; onChange: (v: number | null) => void; step?: number; min?: number; max?: number }) {
+  const integer = step !== undefined && Number.isInteger(step);
+  return <AxNumberInput label={label} description={hint} value={value} hasClear onChange={onChange} step={step ?? null} min={min} max={max} isIntegerOnly={integer} />;
 }
 
 function CancelControl({ run, onUpdate }: { run: TrainingRun; onUpdate: (r: TrainingRun) => void }) {
@@ -61,17 +60,13 @@ function CancelControl({ run, onUpdate }: { run: TrainingRun; onUpdate: (r: Trai
       {confirming ? (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/15 bg-white/5 p-3" role="group" aria-label="Confirm cancel">
           <p className="mr-auto text-sm text-white/85">Stop this run? Progress so far is discarded.</p>
-          <button className="rounded-lg px-3 py-1.5 text-sm font-medium text-white/80 hover:bg-white/10" onClick={() => setConfirming(false)} autoFocus>
-            Keep training
-          </button>
-          <Button variant="gold" className="px-3! py-1.5!" loading={busy} onClick={cancel}>Yes, cancel</Button>
+          <Button variant="ghost" size="sm" className="text-white/85! hover:bg-white/10!" onClick={() => setConfirming(false)} autoFocus>Keep training</Button>
+          <Button variant="gold" size="sm" loading={busy} onClick={cancel}>Yes, cancel</Button>
         </div>
       ) : (
-        <button className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 text-sm font-medium text-white/85 transition hover:border-gold/60 hover:text-white"
-          onClick={() => setConfirming(true)}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
+        <Button variant="secondary" size="sm" className="border-white/20! bg-transparent! text-white/85! hover:border-gold/60! hover:text-white!" onClick={() => setConfirming(true)}>
           Cancel training
-        </button>
+        </Button>
       )}
       {error && <p className="mt-2 text-xs text-gold-100" role="alert">{error}</p>}
     </div>
@@ -136,6 +131,7 @@ function TrainForm({ datasetId, profile, onStarted, defaultRows, maxRows }: {
   const [tune, setTune] = useState(true);
   const [unit, setUnit] = useState("");
   const [hp, setHp] = useState(DEFAULT_HP);
+  const [layersText, setLayersText] = useState(DEFAULT_HP.neural_network.hidden_layers.join(","));
   const [rows, setRows] = useState<number | null>(Math.min(defaultRows, profile.n_rows));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
@@ -178,16 +174,14 @@ function TrainForm({ datasetId, profile, onStarted, defaultRows, maxRows }: {
       <Card>
         <CardHeader title="1 · Target variable" subtitle="The numeric column the models will learn to predict. Confirm it represents the premium price." />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="target" label="Target column">
-            <select id="target" className="input" value={target} onChange={(e) => setTarget(e.target.value)} required>
-              <option value="">Select a target…</option>
-              {candidates.length > 0 && <optgroup label="Suggested">{candidates.map((c) => <option key={c}>{c}</option>)}</optgroup>}
-              <optgroup label="Other numeric columns">{numericCols.filter((c) => !candidates.includes(c)).map((c) => <option key={c}>{c}</option>)}</optgroup>
-            </select>
-          </Field>
-          <Field id="unit" label="Unit / currency (optional)" hint="Shown next to predictions. Leave blank if the dataset doesn't establish one.">
-            <input id="unit" className="input" maxLength={20} placeholder="e.g. USD" value={unit} onChange={(e) => setUnit(e.target.value)} />
-          </Field>
+          <Selector label="Target column" isRequired placeholder="Select a target…" hasSearch={numericCols.length > 8}
+            value={target || undefined} onChange={setTarget}
+            options={[
+              ...(candidates.length > 0 ? [{ type: "section" as const, title: "Suggested", options: candidates.map((c) => ({ value: c })) }] : []),
+              { type: "section" as const, title: "Other numeric columns", options: numericCols.filter((c) => !candidates.includes(c)).map((c) => ({ value: c })) },
+            ]} />
+          <TextInput label="Unit / currency" isOptional placeholder="e.g. USD" value={unit} onChange={(v) => setUnit(v.slice(0, 20))}
+            description="Shown next to predictions. Leave blank if the dataset doesn't establish one." />
         </div>
       </Card>
 
@@ -196,21 +190,17 @@ function TrainForm({ datasetId, profile, onStarted, defaultRows, maxRows }: {
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-6">
             <Card>
               <CardHeader title="2 · Features" subtitle={`${features.size} of ${featureCols.length} selected. Default exclusions are explained — override them only if you're sure.`}
-                action={<div className="flex gap-2"><Button type="button" variant="ghost" className="py-1.5! text-xs" onClick={() => setFeatures(new Set(defaults.suggested_features))}>Reset to suggested</Button></div>} />
+                action={<div className="flex gap-2"><Button type="button" variant="ghost" size="sm" onClick={() => setFeatures(new Set(defaults.suggested_features))}>Reset to suggested</Button></div>} />
               <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                 {featureCols.map((c) => {
                   const reason = defaults.excluded[c.name];
                   const on = features.has(c.name);
                   return (
                     <li key={c.name}>
-                      <label className={cx("flex h-full cursor-pointer gap-3 rounded-xl border p-3 transition", on ? "border-maroon/50 bg-maroon-50/60" : "border-surface-200 hover:border-surface-300")}>
-                        <input type="checkbox" className="mt-0.5 h-4 w-4 accent-maroon" checked={on} onChange={() => setFeatures(toggle(features, c.name))} />
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-medium">{c.name}</span>
-                          <span className="text-xs text-muted">{c.inferred_type}{c.missing ? ` · ${c.missing_pct}% missing` : ""}</span>
-                          {reason && <span className="mt-1 block text-xs text-amber-900">{reason}</span>}
-                        </span>
-                      </label>
+                      <div className={cx("h-full rounded-xl border p-3 transition", on ? "border-maroon/50 bg-maroon-50/60" : "border-surface-200 hover:border-surface-300")}>
+                        <CheckboxInput label={c.name} value={on} onChange={() => setFeatures(toggle(features, c.name))}
+                          description={`${c.inferred_type}${c.missing ? ` · ${c.missing_pct}% missing` : ""}${reason ? ` — ${reason}` : ""}`} />
+                      </div>
                     </li>
                   );
                 })}
@@ -221,54 +211,47 @@ function TrainForm({ datasetId, profile, onStarted, defaultRows, maxRows }: {
               <CardHeader title="3 · Models & evaluation" subtitle="All selected models share one train/test split, so their test metrics are directly comparable." />
               <div className="grid gap-3 sm:grid-cols-3">
                 {MODEL_OPTIONS.map((m) => (
-                  <label key={m.key} className={cx("flex cursor-pointer gap-3 rounded-xl border p-3 transition", models.has(m.key) ? "border-maroon/50 bg-maroon-50/60" : "border-surface-200")}>
-                    <input type="checkbox" className="mt-0.5 h-4 w-4 accent-maroon" checked={models.has(m.key)} onChange={() => setModels(toggle(models, m.key))} />
-                    <span><span className="block text-sm font-semibold">{m.label}</span><span className="text-xs text-muted">{m.note}</span></span>
-                  </label>
+                  <div key={m.key} className={cx("rounded-xl border p-3 transition", models.has(m.key) ? "border-maroon/50 bg-maroon-50/60" : "border-surface-200")}>
+                    <CheckboxInput label={m.label} description={m.note} value={models.has(m.key)} onChange={() => setModels(toggle(models, m.key))} />
+                  </div>
                 ))}
               </div>
               <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <Field id="test" label={`Test split: ${Math.round(testSize * 100)}%`} hint="Held out; never used for tuning.">
-                  <input id="test" type="range" min={0.1} max={0.5} step={0.05} value={testSize} onChange={(e) => setTestSize(Number(e.target.value))} className="w-full accent-maroon" />
-                </Field>
-                <Field id="seed" label="Random seed" hint="Same seed → same split and results."><NumberInput id="seed" value={seed} onChange={setSeed} step="1" min={0} /></Field>
-                <Field id="folds" label="CV folds" hint="Cross-validation on the training split."><NumberInput id="folds" value={folds} onChange={setFolds} step="1" min={2} max={10} /></Field>
-                <Field id="tune" label="Light tuning" hint="8-candidate randomized search per model.">
-                  <label className="flex h-[38px] items-center gap-2 text-sm"><input id="tune" type="checkbox" className="h-4 w-4 accent-maroon" checked={tune} onChange={(e) => setTune(e.target.checked)} /> Enable</label>
-                </Field>
+                <Slider label="Test split" description="Held out; never used for tuning." min={0.1} max={0.5} step={0.05}
+                  value={testSize} onChange={setTestSize} valueDisplay="text" formatValue={(v) => `${Math.round(v * 100)}%`} />
+                <Num label="Random seed" hint="Same seed → same split and results." value={seed} onChange={setSeed} step={1} min={0} />
+                <Num label="CV folds" hint="Cross-validation on the training split." value={folds} onChange={setFolds} step={1} min={2} max={10} />
+                <Switch label="Light tuning" description="8-candidate randomized search per model." value={tune} onChange={setTune} />
               </div>
               {profile.n_rows > 1000 && (
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                  <Field id="rows" label="Max training rows"
+                  <Num label="Max training rows" value={rows} step={1000} min={1000} max={maxRows} onChange={setRows}
                     hint={profile.n_rows > (rows ?? 0)
                       ? `A reproducible random sample of ${(rows ?? 0).toLocaleString()} of ${profile.n_rows.toLocaleString()} rows will be used. More rows = slower training (max ${maxRows.toLocaleString()}).`
-                      : `All ${profile.n_rows.toLocaleString()} rows will be used.`}>
-                    <NumberInput id="rows" value={rows} step="1000" min={1000} max={maxRows} onChange={setRows} />
-                  </Field>
+                      : `All ${profile.n_rows.toLocaleString()} rows will be used.`} />
                 </div>
               )}
-              <details className="group mt-5 rounded-xl border border-surface-200 p-4">
-                <summary className="cursor-pointer text-sm font-semibold text-ink">Advanced hyperparameters {tune && <span className="font-normal text-muted">(used as starting values; tuning may override the searched ones)</span>}</summary>
+              <div className="mt-5 rounded-xl border border-surface-200 p-4">
+              <Collapsible defaultIsOpen={false} trigger={<span className="text-sm font-semibold text-ink">Advanced hyperparameters {tune && <span className="font-normal text-muted">(used as starting values; tuning may override the searched ones)</span>}</span>}>
                 <div className="mt-4 grid gap-5 lg:grid-cols-3">
                   <fieldset className="space-y-3"><legend className="label mb-2">Decision Tree</legend>
-                    <Field id="dt-depth" label="Max depth" hint="Blank = unlimited (overfits easily)"><NumberInput id="dt-depth" value={hp.decision_tree.max_depth} step="1" min={1} onChange={(v) => setHp({ ...hp, decision_tree: { ...hp.decision_tree, max_depth: v } })} /></Field>
-                    <Field id="dt-leaf" label="Min samples per leaf"><NumberInput id="dt-leaf" value={hp.decision_tree.min_samples_leaf} step="1" min={1} onChange={(v) => setHp({ ...hp, decision_tree: { ...hp.decision_tree, min_samples_leaf: v ?? 1 } })} /></Field>
+                    <Num label="Max depth" hint="Blank = unlimited (overfits easily)" value={hp.decision_tree.max_depth} step={1} min={1} onChange={(v) => setHp({ ...hp, decision_tree: { ...hp.decision_tree, max_depth: v } })} />
+                    <Num label="Min samples per leaf" value={hp.decision_tree.min_samples_leaf} step={1} min={1} onChange={(v) => setHp({ ...hp, decision_tree: { ...hp.decision_tree, min_samples_leaf: v ?? 1 } })} />
                   </fieldset>
                   <fieldset className="space-y-3"><legend className="label mb-2">Gradient Boosting</legend>
-                    <Field id="gb-n" label="Trees"><NumberInput id="gb-n" value={hp.gradient_boosting.n_estimators} step="1" min={10} onChange={(v) => setHp({ ...hp, gradient_boosting: { ...hp.gradient_boosting, n_estimators: v ?? 300 } })} /></Field>
-                    <Field id="gb-lr" label="Learning rate"><NumberInput id="gb-lr" value={hp.gradient_boosting.learning_rate} onChange={(v) => setHp({ ...hp, gradient_boosting: { ...hp.gradient_boosting, learning_rate: v ?? 0.05 } })} /></Field>
-                    <Field id="gb-d" label="Tree depth"><NumberInput id="gb-d" value={hp.gradient_boosting.max_depth} step="1" min={1} onChange={(v) => setHp({ ...hp, gradient_boosting: { ...hp.gradient_boosting, max_depth: v ?? 3 } })} /></Field>
+                    <Num label="Trees" value={hp.gradient_boosting.n_estimators} step={1} min={10} onChange={(v) => setHp({ ...hp, gradient_boosting: { ...hp.gradient_boosting, n_estimators: v ?? 300 } })} />
+                    <Num label="Learning rate" value={hp.gradient_boosting.learning_rate} onChange={(v) => setHp({ ...hp, gradient_boosting: { ...hp.gradient_boosting, learning_rate: v ?? 0.05 } })} />
+                    <Num label="Tree depth" value={hp.gradient_boosting.max_depth} step={1} min={1} onChange={(v) => setHp({ ...hp, gradient_boosting: { ...hp.gradient_boosting, max_depth: v ?? 3 } })} />
                   </fieldset>
                   <fieldset className="space-y-3"><legend className="label mb-2">Neural Network</legend>
-                    <Field id="nn-h" label="Hidden layers" hint="Comma-separated units, e.g. 64,32">
-                      <input id="nn-h" className="input" defaultValue={hp.neural_network.hidden_layers.join(",")}
-                        onChange={(e) => { const l = e.target.value.split(",").map((s) => parseInt(s.trim(), 10)).filter((n) => n > 0); if (l.length) setHp({ ...hp, neural_network: { ...hp.neural_network, hidden_layers: l } }); }} />
-                    </Field>
-                    <Field id="nn-a" label="L2 penalty (alpha)"><NumberInput id="nn-a" value={hp.neural_network.alpha} onChange={(v) => setHp({ ...hp, neural_network: { ...hp.neural_network, alpha: v ?? 0.001 } })} /></Field>
-                    <Field id="nn-it" label="Max iterations"><NumberInput id="nn-it" value={hp.neural_network.max_iter} step="1" min={50} onChange={(v) => setHp({ ...hp, neural_network: { ...hp.neural_network, max_iter: v ?? 800 } })} /></Field>
+                    <TextInput label="Hidden layers" description="Comma-separated units, e.g. 64,32" value={layersText}
+                      onChange={(v) => { setLayersText(v); const l = v.split(",").map((x) => parseInt(x.trim(), 10)).filter((n) => n > 0); if (l.length) setHp({ ...hp, neural_network: { ...hp.neural_network, hidden_layers: l } }); }} />
+                    <Num label="L2 penalty (alpha)" value={hp.neural_network.alpha} onChange={(v) => setHp({ ...hp, neural_network: { ...hp.neural_network, alpha: v ?? 0.001 } })} />
+                    <Num label="Max iterations" value={hp.neural_network.max_iter} step={1} min={50} onChange={(v) => setHp({ ...hp, neural_network: { ...hp.neural_network, max_iter: v ?? 800 } })} />
                   </fieldset>
                 </div>
-              </details>
+              </Collapsible>
+              </div>
             </Card>
           </motion.div>
         )}
@@ -281,7 +264,7 @@ function TrainForm({ datasetId, profile, onStarted, defaultRows, maxRows }: {
         </Alert>
       )}
       <div className="flex justify-end">
-        <Button type="submit" loading={busy} disabled={!target || features.size === 0 || models.size === 0} className="px-6! py-3!">
+        <Button type="submit" loading={busy} disabled={!target || features.size === 0 || models.size === 0} size="lg">
           Train {models.size} model{models.size === 1 ? "" : "s"}
         </Button>
       </div>
