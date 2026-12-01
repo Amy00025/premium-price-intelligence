@@ -80,16 +80,17 @@ if [ "$SHARE" = 1 ]; then
     [ -x "$CLOUDFLARED" ] || CLOUDFLARED="$(command -v cloudflared)"
     nohup "$CLOUDFLARED" tunnel --no-autoupdate --url "http://localhost:$FRONTEND_PORT" > "$RUN/tunnel.log" 2>&1 &
     echo $! > "$RUN/tunnel.pid"
-    for _ in $(seq 1 40); do PUBLIC=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$RUN/tunnel.log" | head -1 || true); [ -n "$PUBLIC" ] && break; sleep 0.5; done
+    for _ in $(seq 1 40); do PUBLIC=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$RUN/tunnel.log" | grep -v '//api\.' | head -1 || true); grep -qE 'failed to (request|provision)|provisioning failed' "$RUN/tunnel.log" && break; [ -n "$PUBLIC" ] && break; sleep 0.5; done
     if [ -n "$PUBLIC" ]; then
       # Wait until the new address is live on the internet (checked via Cloudflare's DNS).
       HOST=${PUBLIC#https://}
+      LIVE=0
       for _ in $(seq 1 45); do
         IP=$(dig +short @1.1.1.1 "$HOST" A 2>/dev/null | head -1)
-        if [ -n "$IP" ] && [ "$(curl -s -m 8 --resolve "$HOST:443:$IP" -o /dev/null -w '%{http_code}' "$PUBLIC/" || true)" = "401" ]; then break; fi
+        if [ -n "$IP" ] && [ "$(curl -s -m 8 --resolve "$HOST:443:$IP" -o /dev/null -w '%{http_code}' "$PUBLIC/login" || true)" = "200" ]; then LIVE=1; break; fi
         sleep 2
       done
-      ok "Public link ready (password-protected)"
+      [ "$LIVE" = 1 ] && ok "Public link ready (login required)" || warn "Public link created but not answering yet — give it a minute"
       # Keep the Mac awake while sharing (stops when the tunnel stops). Closing the lid still sleeps.
       command -v caffeinate >/dev/null && { nohup caffeinate -i -w "$(cat "$RUN/tunnel.pid")" >/dev/null 2>&1 & echo $! > "$RUN/caffeinate.pid"; }
     else

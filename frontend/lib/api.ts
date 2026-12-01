@@ -19,6 +19,11 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError("Can't reach the API server. Is the backend running?", 0, "network");
   }
   if (res.status === 204) return undefined as T;
+  if (res.status === 401 && typeof window !== "undefined" && !API_URL) {
+    // Site login expired: send the visitor back to the login page, then return here.
+    window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+    throw new ApiError("Sign in required.", 401, "unauthorized");
+  }
   const body = await res.json().catch(() => null);
   if (!res.ok) {
     const err = body?.error;

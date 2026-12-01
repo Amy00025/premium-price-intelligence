@@ -95,6 +95,8 @@ export default function Landing() {
           <nav aria-label="Primary" className="flex items-center gap-1 text-sm">
             <a href="#how" className="hidden rounded-lg px-3 py-2 text-white/70 transition hover:text-white sm:block">How it works</a>
             <a href="/about" className="hidden rounded-lg px-3 py-2 text-white/70 transition hover:text-white sm:block">Methodology</a>
+            <ButtonLink href="/login" variant="secondary" size="sm"
+              className="ml-2 border! border-white/20! bg-transparent! text-white! hover:border-gold/50! hover:bg-white/5!">Log in</ButtonLink>
             <ButtonLink href="/dashboard" variant="gold" size="sm" className="ml-2">Open app</ButtonLink>
           </nav>
         </header>

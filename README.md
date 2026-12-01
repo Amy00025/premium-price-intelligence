@@ -68,7 +68,7 @@ cd frontend && npm run build && npx next start -H 0.0.0.0 -p 3100
 # teammates open http://<your-computer's-LAN-IP>:3100
 ```
 
-There is **no login**: anyone who can reach that address can see, upload, train and delete. Share it only on networks you trust.
+By default there is **no login**: anyone who can reach that address can see, upload, train and delete. To require one, set `SITE_USER` and `SITE_PASSWORD` in `frontend/.env.local` and rebuild. Visitors then get a sign-in page (`/login`); sessions last 7 days, and changing the password signs everyone out.
 
 ## Environment variables
 

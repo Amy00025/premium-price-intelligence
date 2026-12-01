@@ -28,7 +28,7 @@ export function Logo({ dark = false }: { dark?: boolean }) {
   );
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, authEnabled = false }: { children: ReactNode; authEnabled?: boolean }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   return (
@@ -52,6 +52,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               })}
             </ul>
           </nav>
+          {authEnabled && (
+            <form action="/auth/logout" method="post" className="hidden lg:block">
+              <button type="submit" className="rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-surface-100 hover:text-ink">Sign out</button>
+            </form>
+          )}
           <button className="rounded-lg p-2 text-ink hover:bg-surface-100 lg:hidden" aria-expanded={open} aria-controls="mobile-nav" aria-label="Toggle navigation" onClick={() => setOpen((o) => !o)}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               {open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -70,6 +75,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                     </Link>
                   </li>
                 ))}
+                {authEnabled && (
+                  <li>
+                    <form action="/auth/logout" method="post">
+                      <button type="submit" className="block w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-muted hover:bg-surface-100 hover:text-ink">Sign out</button>
+                    </form>
+                  </li>
+                )}
               </ul>
             </motion.nav>
           )}

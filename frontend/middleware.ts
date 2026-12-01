@@ -1,37 +1,41 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { authConfig, safeNext, SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 
 /**
- * Optional site-wide password (HTTP Basic auth) for sharing the app beyond your own machine.
+ * Optional site-wide login for sharing the app beyond your own machine.
  * Enabled when SITE_PASSWORD is set; the username is SITE_USER (default "team").
- * Covers every page and the /api proxy, so the backend is protected too.
+ * Visitors without a valid session cookie are sent to /login; the /api proxy answers 401,
+ * so the backend is protected too.
  */
 export const config = { matcher: "/((?!_next/static|_next/image|favicon.ico).*)" };
 
-function safeEqual(a: string, b: string): boolean {
-  let diff = a.length ^ b.length;
-  for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
-  return diff === 0;
-}
+// The landing page is public (it shows no data) so visitors can find the Log in button.
+const PUBLIC_PATHS = ["/", "/login", "/auth/login", "/auth/logout"];
 
-export function middleware(req: NextRequest) {
-  const password = process.env.SITE_PASSWORD;
-  if (!password) return NextResponse.next();
-  const user = process.env.SITE_USER || "team";
+export async function middleware(req: NextRequest) {
+  const { pathname, search } = req.nextUrl;
+  const auth = authConfig();
 
-  const header = req.headers.get("authorization") ?? "";
-  if (header.startsWith("Basic ")) {
-    try {
-      const decoded = atob(header.slice(6));
-      const sep = decoded.indexOf(":");
-      if (sep >= 0 && safeEqual(decoded.slice(0, sep), user) && safeEqual(decoded.slice(sep + 1), password)) {
-        return NextResponse.next();
-      }
-    } catch {
-      /* malformed header → challenge again */
-    }
+  if (!auth.enabled) {
+    return pathname === "/login" ? NextResponse.redirect(new URL("/dashboard", req.url)) : NextResponse.next();
   }
-  return new NextResponse("Authentication required.", {
-    status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="Premium Price Intelligence", charset="UTF-8"' },
-  });
+
+  const signedIn = await verifySessionToken(auth.secret, req.cookies.get(SESSION_COOKIE)?.value);
+
+  if (PUBLIC_PATHS.includes(pathname)) {
+    // Already signed in → skip the login form.
+    if (pathname === "/login" && signedIn) {
+      return NextResponse.redirect(new URL(safeNext(req.nextUrl.searchParams.get("next")), req.url));
+    }
+    return NextResponse.next();
+  }
+
+  if (signedIn) return NextResponse.next();
+
+  if (pathname.startsWith("/api/")) {
+    return NextResponse.json({ detail: "Sign in required." }, { status: 401 });
+  }
+  const login = new URL("/login", req.url);
+  login.searchParams.set("next", pathname + search);
+  return NextResponse.redirect(login);
 }
